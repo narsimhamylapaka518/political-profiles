@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Area Hierarchy
+model Country {
+  id        String   @id @default(cuid())
+  name      String
+  isoCode   String   @unique
+  states    State[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model State {
+  id        String     @id @default(cuid())
+  name      String
+  type      String     // State or Union Territory
+  capital   String?
+  countryId String
+  country   Country    @relation(fields: [countryId], references: [id])
+  districts District[]
+  leaders   Leader[]   @relation("HomeState")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model District {
+  id           String   @id @default(cuid())
+  name         String
+  headquarters String?
+  stateId      String
+  state        State    @relation(fields: [stateId], references: [id])
+  mandals      Mandal[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Mandal {
+  id         String    @id @default(cuid())
+  name       String
+  districtId String
+  district   District  @relation(fields: [districtId], references: [id])
+  villages   Village[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Village {
+  id        String   @id @default(cuid())
+  name      String
+  mandalId  String
+  mandal    Mandal   @relation(fields: [mandalId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Political Entities
+model Party {
+  id           String   @id @default(cuid())
+  name         String
+  abbreviation String?
+  symbolUrl    String?
+  leaders      Leader[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Leader {
+  id        String   @id @default(cuid())
+  name      String
+  bio       String?
+  dob       DateTime?
+  photoUrl  String?
+  partyId   String?
+  party     Party?   @relation(fields: [partyId], references: [id])
+  homeStateId String?
+  homeState State?   @relation("HomeState", fields: [homeStateId], references: [id])
+  terms     Term[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Position {
+  id        String   @id @default(cuid())
+  title     String   // e.g. Chief Minister, MP, MLA
+  level     String   // National, State, District, Local
+  terms     Term[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Election {
+  id        String   @id @default(cuid())
+  name      String   // e.g. 2024 General Election
+  year      Int
+  type      String   // Lok Sabha, Assembly, Panchayat
+  terms     Term[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Term {
+  id         String    @id @default(cuid())
+  leaderId   String
+  leader     Leader    @relation(fields: [leaderId], references: [id])
+  positionId String
+  position   Position  @relation(fields: [positionId], references: [id])
+  electionId String?
+  election   Election? @relation(fields: [electionId], references: [id])
+  startDate  DateTime
+  endDate    DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
